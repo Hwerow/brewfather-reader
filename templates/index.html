@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brewfather Backup Reader &amp; Printer</title>
+  <link rel="icon" type="image/svg+xml" href="/static/copper-mug.svg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --sheet-bg: #ffffff;
+      --sheet-text: #111827;
+      --sheet-muted: #4b5563;
+      --sheet-border: #d1d5db;
+      --sheet-soft: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #111827;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .stats-inline {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .import-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 420px;
+      max-width: 720px;
+    }
+
+    input[type="text"], select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .import-box input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #fbbf24;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 0;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 0;
+      padding: 11px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .search-controls {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list-card {
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .list-card:hover {
+      border-color: #475569;
+    }
+
+    .list-card.active {
+      border-color: var(--accent);
+      background: #243249;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Viewer Area */
+    .viewer-area {
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .viewer-toolbar {
+      max-width: 980px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Brewfather-Style Sheet */
+    .brew-sheet {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--sheet-bg);
+      color: var(--sheet-text);
+      border-radius: 10px;
+      padding: 26px 30px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid var(--sheet-text);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sheet-kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sheet-muted);
+      font-weight: 700;
+    }
+
+    .sheet-title {
+      margin: 2px 0 6px 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .sheet-meta {
+      font-size: 14px;
+      color: var(--sheet-muted);
+    }
+
+    .colour-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--sheet-border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--sheet-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .colour-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .vital-box {
+      background: var(--sheet-soft);
+      border: 1px solid var(--sheet-border);
+      border-radius: 6px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+
+    .vital-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--sheet-muted);
+      font-weight: 700;
+    }
+
+    .vital-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .vital-sub {
+      font-size: 12px;
+      color: var(--sheet-muted);
+      margin-top: 2px;
+    }
+
+    /* Measurements Grid */
+    .measurements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 18px;
+      background: var(--sheet-soft);
+      border: 1px solid var(--sheet-border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+
+    .meas-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed #d1d5db;
+      padding: 4px 0;
+    }
+
+    .meas-label {
+      font-weight: 600;
+      color: var(--sheet-muted);
+    }
+
+    .meas-val {
+      font-weight: 700;
+      color: var(--sheet-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section {
+      margin-top: 20px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .page-break-before {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--sheet-border);
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      color: var(--sheet-text);
+      border-bottom: 1px solid var(--sheet-border);
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      margin-bottom: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--sheet-soft);
+      color: var(--sheet-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .notes-box {
+      background: var(--sheet-soft);
+      border: 1px solid var(--sheet-border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 20px;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: #fbbf24;
+    }
+
+    /* Print / Save as PDF Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+        height: auto;
+        display: block;
+      }
+      .topbar, .sidebar, .viewer-toolbar {
+        display: none !important;
+      }
+      .workspace, .viewer-area {
+        display: block;
+        padding: 0;
+        overflow: visible;
+        background: #ffffff;
+      }
+      .brew-sheet {
+        max-width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+        font-size: 15px;
+      }
+      .page-break-before {
+        page-break-before: always;
+        break-before: page;
+        border-top: none;
+        padding-top: 0;
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">WIN 11</span>
+      <span>Brewfather Reader &amp; Printer</span>
+      <span class="stats-inline" id="statsText">
+        Recipes: {{ recipe_count }} | Batches: {{ batch_count }} | Last import: {{ last_import_at }}
+      </span>
+    </div>
+
+    <div class="import-box">
+      <input
+        type="text"
+        id="backupPathInput"
+        placeholder="Full path to Backup.json (e.g. C:\Users\You\Downloads\Backup.json)"
+        value="{{ last_import_path }}"
+      />
+      <button class="primary" id="importBtn" onclick="runImport()">Import / Re-index</button>
+      <span class="status-msg" id="importStatus"></span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabRecipes" onclick="switchTab('recipes')">Recipes</button>
+        <button class="tab-btn" id="tabBatches" onclick="switchTab('batches')">Batches</button>
+      </div>
+
+      <div class="search-controls">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search name, style, hop, malt, yeast, batch #..."
+          oninput="debounceSearch()"
+        />
+        <select id="statusFilter" style="display: none;" onchange="loadItems()">
+          <option value="">All Batch Statuses</option>
+          {% for st in statuses %}
+            <option value="{{ st }}">{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="item-list" id="itemList">
+        <div class="empty-state">Import a <code>Backup.json</code> file above to get started.</div>
+      </div>
+    </aside>
+
+    <main class="viewer-area">
+      <div class="viewer-toolbar">
+        <div class="toolbar-group">
+          <label for="unitSelect" style="font-size: 13px; color: var(--muted);">Units:</label>
+          <select id="unitSelect" onchange="renderCurrentSheet()">
+            <option value="metric">Metric (L, kg/g, g, °C, EBC)</option>
+            <option value="imperial">Imperial (gal, lb, oz, °F, SRM)</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button onclick="printSheet()">Print</button>
+          <button class="primary" onclick="saveAsPdf()">Save as PDF</button>
+        </div>
+      </div>
+
+      <div id="sheetContainer">
+        <div class="brew-sheet">
+          <div class="empty-state" style="color: var(--sheet-muted);">
+            Select a recipe or batch from the left list to view and print its Brewfather-style brew sheet.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let currentTab = "recipes";
+    let currentDetail = null;
+    let currentDetailType = null;
+    let searchTimer = null;
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabRecipes").classList.toggle("active", tab === "recipes");
+      document.getElementById("tabBatches").classList.toggle("active", tab === "batches");
+      document.getElementById("statusFilter").style.display = tab === "batches" ? "block" : "none";
+      loadItems();
+    }
+
+    function debounceSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadItems, 180);
+    }
+
+    async function runImport() {
+      const filePath = document.getElementById("backupPathInput").value.trim();
+      const statusEl = document.getElementById("importStatus");
+      const btn = document.getElementById("importBtn");
+      if (!filePath) {
+        statusEl.textContent = "Enter a file path first.";
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = "Streaming & indexing large JSON...";
+      try {
+        const res = await fetch("/api/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_path: filePath }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Import failed");
+        }
+        statusEl.textContent = `Imported ${data.recipes_imported} recipes, ${data.batches_imported} batches.`;
+        await refreshStats();
+        await loadItems();
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshStats() {
+      const res = await fetch("/api/stats");
+      const s = await res.json();
+      document.getElementById("statsText").textContent =
+        `Recipes: ${s.recipe_count} | Batches: ${s.batch_count} | Last import: ${s.last_import_at}`;
+      const sel = document.getElementById("statusFilter");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">All Batch Statuses</option>` +
+        (s.statuses || []).map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join("");
+      sel.value = prev;
+    }
+
+    async function loadItems() {
+      const q = encodeURIComponent(document.getElementById("searchInput").value.trim());
+      const status = encodeURIComponent(document.getElementById("statusFilter").value);
+      const listEl = document.getElementById("itemList");
+
+      const url = currentTab === "recipes"
+        ? `/api/recipes?q=${q}`
+        : `/api/batches?q=${q}&status=${status}`;
+
+      const res = await fetch(url);
+      const items = await res.json();
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-state">No matching ${currentTab} found.</div>`;
+        return;
+      }
+
+      if (currentTab === "recipes") {
+        listEl.innerHTML = items.map(r => `
+          <button class="list-card" data-id="${esc(r.id)}" onclick="selectItem('recipe', '${esc(r.id)}', this)">
+            <div class="card-title">${esc(r.name)}</div>
+            <div class="card-sub">
+              <span>${esc(r.style_name || r.type || "Recipe")}</span>
+              <span>${r.abv != null ? Number(r.abv).toFixed(1) + "%" : ""}</span>
+            </div>
+          </button>
+        `).join("");
+      } else {
+        listEl.innerHTML = items.map(b => `
+          <button class="list-card" data-id="${esc(b.id)}" onclick="selectItem('batch', '${esc(b.id)}', this)">
+            <div class="card-title">${b.batch_no != null ? `#${b.batch_no} — ` : ""}${esc(b.name)}</div>
+            <div class="card-sub">
+              <span>${esc(b.status || b.recipe_name || "")}</span>
+              <span>${esc(b.brew_date || "")}</span>
+            </div>
+          </button>
+        `).join("");
+      }
+    }
+
+    async function selectItem(type, id, el) {
+      document.querySelectorAll(".list-card").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+
+      const res = await fetch(`/api/${type === "recipe" ? "recipes" : "batches"}/${encodeURIComponent(id)}`);
+      if (!res.ok) return;
+      currentDetail = await res.json();
+      currentDetailType = type;
+      renderCurrentSheet();
+    }
+
+    function resolveRecipeColourSrm(r) {
+      if (!r || typeof r !== "object") return null;
+      const innerData = r.data && typeof r.data === "object" ? r.data : {};
+      const style = r.style && typeof r.style === "object" ? r.style : {};
+      for (const candidate of [r.color, innerData.color, style.color]) {
+        if (candidate != null && candidate !== "") {
+          const n = Number(candidate);
+          if (!Number.isNaN(n)) return n;
+        }
+      }
+      return null;
+    }
+
+    function resolveBatchColourSrm(b) {
+      if (!b || typeof b !== "object") return null;
+      if (b._resolved_color_ebc != null && b._resolved_color_ebc !== "") {
+        const n = Number(b._resolved_color_ebc);
+        if (!Number.isNaN(n)) return n;
+      }
+      const rec = b.recipe && typeof b.recipe === "object" ? b.recipe : {};
+      for (const candidate of [b.estimatedColor, b.color, resolveRecipeColourSrm(rec)]) {
+        if (candidate != null && candidate !== "") {
+          const n = Number(candidate);
+          if (!Number.isNaN(n)) return n;
+        }
+      }
+      return null;
+    }
+
+    // Unit conversion helpers (Brewfather JSON stores metric volumes/masses/temps and SRM colour)
+    function fmtVol(l) {
+      if (l == null || l === "") return "—";
+      const n = Number(l);
+      if (Number.isNaN(n)) return "—";
+      if (getUnitSystem() === "imperial") {
+        return `${(n * 0.2641720524).toFixed(1)} gal`;
+      }
+      return `${Number.isInteger(n) ? n : n.toFixed(1)} L`;
+    }
+
+    function fmtVolBlank(l) {
+      if (l == null || l === "") return "";
+      const n = Number(l);
+      if (Number.isNaN(n)) return "";
+      if (getUnitSystem() === "imperial") {
+        return `${(n * 0.2641720524).toFixed(1)} gal`;
+      }
+      return `${Number.isInteger(n) ? n : n.toFixed(1)}`;
+    }
+
+    function fmtMass(kg, unitHint = "kg") {
+      if (kg == null || kg === "") return "—";
+      const n = Number(kg);
+      if (Number.isNaN(n)) return "—";
+      if (getUnitSystem() === "imperial") {
+        if (unitHint === "g") {
+          return `${(n * 0.0352739619).toFixed(2)} oz`;
+        }
+        return `${(n * 2.2046226218).toFixed(2)} lb`;
+      }
+      if (unitHint === "g") {
+        return `${Math.round(n * 10) / 10} g`;
+      }
+      if (n < 1) {
+        return `${Math.round(n * 1000)} g`;
+      }
+      return `${n.toFixed(2)} kg`;
+    }
+
+    function fmtTemp(c) {
+      if (c == null || c === "") return "—";
+      const n = Number(c);
+      if (Number.isNaN(n)) return "—";
+      if (getUnitSystem() === "imperial") {
+        return `${((n * 9) / 5 + 32).toFixed(1)} °F`;
+      }
+      return `${n.toFixed(1)} °C`;
+    }
+
+    function fmtColour(srm) {
+      if (srm == null || srm === "") return "—";
+      const n = Number(srm);
+      if (Number.isNaN(n)) return "—";
+      if (getUnitSystem() === "imperial") {
+        return `${n.toFixed(1)} SRM`;
+      }
+      return `${(n * 1.97).toFixed(1)} EBC`;
+    }
+
+    function srmToHex(srm) {
+      const c = Math.max(1, Math.min(40, Number(srm) || 4));
+      if (c <= 4) return "#f8d45c";
+      if (c <= 8) return "#e5a93c";
+      if (c <= 14) return "#c67623";
+      if (c <= 22) return "#8d3f12";
+      if (c <= 30) return "#4f1d0b";
+      return "#241109";
+    }
+
+    function fmtSg(sg) {
+      if (sg == null || sg === "") return "—";
+      const n = Number(sg);
+      return Number.isNaN(n) ? "—" : n.toFixed(3);
+    }
+
+    function fmtSgBlank(sg) {
+      if (sg == null || sg === "") return "";
+      const n = Number(sg);
+      return Number.isNaN(n) ? "" : n.toFixed(3);
+    }
+
+    function getUnitSystem() {
+      return document.getElementById("unitSelect").value;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCurrentSheet() {
+      if (!currentDetail) return;
+      const container = document.getElementById("sheetContainer");
+      if (currentDetailType === "recipe") {
+        container.innerHTML = buildRecipeSheetHtml(currentDetail, false);
+      } else {
+        container.innerHTML = buildBatchSheetHtml(currentDetail);
+      }
+    }
+
+    function computeSo4ClRatio(waterObj, profileObj) {
+      if (waterObj && waterObj.sulfateChlorideRatio != null && waterObj.sulfateChlorideRatio !== "") {
+        const direct = Number(waterObj.sulfateChlorideRatio);
+        if (!Number.isNaN(direct)) return direct.toFixed(1);
+      }
+      if (!profileObj) return "—";
+      const so4 = Number(profileObj.sulfate);
+      const cl = Number(profileObj.chloride);
+      if (!Number.isNaN(so4) && !Number.isNaN(cl) && cl > 0) {
+        return (so4 / cl).toFixed(1);
+      }
+      return "—";
+    }
+
+    function buildRecipeSheetHtml(r, isEmbedded = false) {
+      const style = r.style || {};
+      const styleLabel = [
+        style.categoryNumber ? `${style.categoryNumber}${style.styleLetter || ""}` : "",
+        style.name || "",
+        style.styleGuide ? `(${style.styleGuide})` : "",
+      ].filter(Boolean).join(" ");
+
+      const srmVal = resolveRecipeColourSrm(r);
+      const swatchHex = srmToHex(srmVal != null ? Number(srmVal) : 6);
+
+      const fermentables = Array.isArray(r.fermentables) ? r.fermentables : [];
+      const hops = Array.isArray(r.hops) ? r.hops : [];
+      const yeasts = Array.isArray(r.yeasts) ? r.yeasts : [];
+      const miscs = Array.isArray(r.miscs) ? r.miscs : [];
+      const mashSteps = r.mash && Array.isArray(r.mash.steps) ? r.mash.steps : [];
+      const fermSteps = Array.isArray(r._fermentation_steps)
+        ? r._fermentation_steps
+        : (r.fermentation && Array.isArray(r.fermentation.steps) ? r.fermentation.steps : []);
+      const water = r.water || {};
+      const waterSource = water.source || {};
+      const waterTarget = water.target || {};
+      const waterMash = water.mash || {};
+      const eq = r.equipment || {};
+
+      const miscBreakClass = !isEmbedded ? "page-break-before" : "";
+
+      return `
+        <article class="brew-sheet ${isEmbedded ? "page-break-before" : ""}" style="${isEmbedded ? "box-shadow:none; padding:12px 0; border-radius:0;" : ""}">
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-kicker">${isEmbedded ? "Batch Recipe" : "Brewfather Recipe Sheet"}</div>
+              <h1 class="sheet-title">${esc(r.name || "Untitled Recipe")}</h1>
+              <div class="sheet-meta">
+                ${styleLabel ? `<strong>Style:</strong> ${esc(styleLabel)} &bull; ` : ""}
+                ${r.type ? `<strong>Type:</strong> ${esc(r.type)} &bull; ` : ""}
+                ${r.author ? `<strong>Author:</strong> ${esc(r.author)} &bull; ` : ""}
+                ${eq.name ? `<strong>Equipment:</strong> ${esc(eq.name)}` : ""}
+              </div>
+            </div>
+            <div class="colour-pill">
+              <span class="colour-swatch" style="background:${swatchHex};"></span>
+              <span>${fmtColour(srmVal)}</span>
+            </div>
+          </div>
+
+          <div class="vitals-grid">
+            <div class="vital-box"><div class="vital-label">Batch Size</div><div class="vital-value">${fmtVol(r.batchSize)}</div><div class="vital-sub">Boil: ${fmtVol(r.boilSize)}</div></div>
+            <div class="vital-box"><div class="vital-label">Boil Time</div><div class="vital-value">${r.boilTime != null ? esc(r.boilTime) + " min" : "—"}</div><div class="vital-sub">Eff: ${r.efficiency != null ? esc(r.efficiency) + "%" : "—"}</div></div>
+            <div class="vital-box"><div class="vital-label">Est. OG</div><div class="vital-value">${fmtSg(r.og)}</div><div class="vital-sub">${r.ogPlato != null ? Number(r.ogPlato).toFixed(1) + " °P" : ""}</div></div>
+            <div class="vital-box"><div class="vital-label">Est. FG</div><div class="vital-value">${fmtSg(r.fg)}</div><div class="vital-sub">Atten: ${esc(r._formatted_attenuation || formatAttenuationClient(r.attenuation))}</div></div>
+            <div class="vital-box"><div class="vital-label">Est. ABV</div><div class="vital-value">${r.abv != null ? Number(r.abv).toFixed(2) + "%" : "—"}</div><div class="vital-sub">BU:GU ${r.buGuRatio != null ? Number(r.buGuRatio).toFixed(2) : "—"}</div></div>
+            <div class="vital-box"><div class="vital-label">IBU</div><div class="vital-value">${r.ibu != null ? Number(r.ibu).toFixed(1) : "—"}</div><div class="vital-sub">${esc(r.ibuFormula || "")}</div></div>
+          </div>
+
+          ${renderFermentablesTable(fermentables, "Fermentables")}
+          ${renderHopsTable(hops, "Hops")}
+          ${renderYeastsTable(yeasts, "Yeast")}
+          ${renderMiscsTable(miscs, "Miscellaneous & Water Agents", miscBreakClass)}
+          ${renderMashTable(r.mash ? r.mash.name : "", mashSteps)}
+          ${renderFermentationTable(r.fermentation ? r.fermentation.name : "", fermSteps)}
+
+          ${(waterSource.name || waterTarget.name || waterMash.calcium != null) ? `
+            <div class="section">
+              <div class="section-title">Water Profile (ppm)</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Profile</th>
+                    <th class="num">Ca</th>
+                    <th class="num">Mg</th>
+                    <th class="num">Na</th>
+                    <th class="num">Cl</th>
+                    <th class="num">SO4</th>
+                    <th class="num">HCO3</th>
+                    <th class="num">SO4/Cl</th>
+                    <th class="num">Mash pH</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${waterSource.name ? `<tr><td>Source: ${esc(waterSource.name)}</td><td class="num">${fmtNum(waterSource.calcium)}</td><td class="num">${fmtNum(waterSource.magnesium)}</td><td class="num">${fmtNum(waterSource.sodium)}</td><td class="num">${fmtNum(waterSource.chloride)}</td><td class="num">${fmtNum(waterSource.sulfate)}</td><td class="num">${fmtNum(waterSource.bicarbonate)}</td><td class="num">${computeSo4ClRatio(null, waterSource)}</td><td class="num">${water.mashPhDistilled != null ? Number(water.mashPhDistilled).toFixed(2) : "—"}</td></tr>` : ""}
+                  ${waterMash.calcium != null ? `<tr><td>Mash Water (${fmtVol(water.mashWaterAmount)})</td><td class="num">${fmtNum(waterMash.calcium)}</td><td class="num">${fmtNum(waterMash.magnesium)}</td><td class="num">${fmtNum(waterMash.sodium)}</td><td class="num">${fmtNum(waterMash.chloride)}</td><td class="num">${fmtNum(waterMash.sulfate)}</td><td class="num">${fmtNum(waterMash.bicarbonate)}</td><td class="num">${computeSo4ClRatio(water, waterMash)}</td><td class="num">${water.mashPh != null ? Number(water.mashPh).toFixed(2) : "—"}</td></tr>` : ""}
+                  ${waterTarget.name ? `<tr><td>Target: ${esc(waterTarget.name)}</td><td class="num">${fmtNum(waterTarget.calcium)}</td><td class="num">${fmtNum(waterTarget.magnesium)}</td><td class="num">${fmtNum(waterTarget.sodium)}</td><td class="num">${fmtNum(waterTarget.chloride)}</td><td class="num">${fmtNum(waterTarget.sulfate)}</td><td class="num">${fmtNum(waterTarget.bicarbonate)}</td><td class="num">${computeSo4ClRatio(null, waterTarget)}</td><td class="num">${water.mashTargetPh != null ? Number(water.mashTargetPh).toFixed(2) : "—"}</td></tr>` : ""}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+
+          ${r.notes ? `
+            <div class="section">
+              <div class="section-title">Recipe Notes</div>
+              <div class="notes-box">${esc(r.notes)}</div>
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    function buildBatchSheetHtml(b) {
+      const rec = b.recipe || {};
+      const style = rec.style || {};
+      const styleLabel = [
+        style.categoryNumber ? `${style.categoryNumber}${style.styleLetter || ""}` : "",
+        style.name || "",
+      ].filter(Boolean).join(" ");
+
+      const srmVal = resolveBatchColourSrm(b);
+      const swatchHex = srmToHex(srmVal != null ? Number(srmVal) : 6);
+
+      const bFerms = Array.isArray(b.batchFermentables) && b.batchFermentables.length
+        ? b.batchFermentables : (rec.fermentables || []);
+      const bHops = Array.isArray(b.batchHops) && b.batchHops.length
+        ? b.batchHops : (rec.hops || []);
+      const bYeasts = Array.isArray(b.batchYeasts) && b.batchYeasts.length
+        ? b.batchYeasts : (rec.yeasts || []);
+      const bMiscs = Array.isArray(b.batchMiscs) && b.batchMiscs.length
+        ? b.batchMiscs : (rec.miscs || []);
+
+      const statusLogs = Array.isArray(b._status_logs) ? b._status_logs : [];
+      const fermSteps = Array.isArray(b._fermentation_steps) ? b._fermentation_steps : [];
+
+      const mashPhVal = b.measuredMashPh != null ? Number(b.measuredMashPh).toFixed(2) : "";
+      const boilVolVal = fmtVolBlank(b.measuredBoilSize);
+      const preBoilSgVal = fmtSgBlank(b.measuredPreBoilGravity);
+      const postBoilVolVal = fmtVolBlank(b.measuredPostBoilSize ?? b.measuredKettleVolume);
+      const ogVal = fmtSgBlank(b.measuredOg);
+      const fermTopUpVal = fmtVolBlank(b.measuredFermenterTopUp ?? b.fermenterTopUp);
+      const fermVolVal = fmtVolBlank(b.measuredBatchSize);
+      const fgVal = fmtSgBlank(b.measuredFg);
+      const bottlingVolVal = fmtVolBlank(b.measuredBottlingSize ?? b.bottlingVolume);
+
+      return `
+        <article class="brew-sheet">
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-kicker">Brewfather Batch Brew Sheet</div>
+              <h1 class="sheet-title">${b.batchNo != null ? `#${esc(b.batchNo)} — ` : ""}${esc(b.name || "Untitled Batch")}</h1>
+              <div class="sheet-meta">
+                ${rec.name ? `<strong>Recipe:</strong> ${esc(rec.name)} &bull; ` : ""}
+                ${styleLabel ? `<strong>Style:</strong> ${esc(styleLabel)} &bull; ` : ""}
+                ${b.status ? `<strong>Status:</strong> ${esc(b.status)} &bull; ` : ""}
+                ${b.brewer ? `<strong>Brewer:</strong> ${esc(b.brewer)} &bull; ` : ""}
+                <strong>Brew Date:</strong> ${esc(b._formatted_brew_date || "—")}
+              </div>
+            </div>
+            <div class="colour-pill">
+              <span class="colour-swatch" style="background:${swatchHex};"></span>
+              <span>${fmtColour(srmVal)}</span>
+            </div>
+          </div>
+
+          <div class="vitals-grid">
+            <div class="vital-box"><div class="vital-label">Batch Size</div><div class="vital-value">${fmtVol(b.measuredBatchSize ?? rec.batchSize)}</div><div class="vital-sub">Boil: ${fmtVol(b.measuredBoilSize ?? rec.boilSize)}</div></div>
+            <div class="vital-box"><div class="vital-label">OG (Meas / Est)</div><div class="vital-value">${fmtSg(b.measuredOg ?? b.estimatedOg ?? rec.og)}</div><div class="vital-sub">Est: ${fmtSg(b.estimatedOg ?? rec.og)}</div></div>
+            <div class="vital-box"><div class="vital-label">FG (Meas / Est)</div><div class="vital-value">${fmtSg(b.measuredFg ?? b.estimatedFg ?? rec.fg)}</div><div class="vital-sub">Est: ${fmtSg(b.estimatedFg ?? rec.fg)}</div></div>
+            <div class="vital-box"><div class="vital-label">Measured ABV</div><div class="vital-value">${b.measuredAbv != null ? Number(b.measuredAbv).toFixed(2) + "%" : (rec.abv != null ? Number(rec.abv).toFixed(2) + "%" : "—")}</div><div class="vital-sub">Atten: ${esc(b._formatted_attenuation || "—")}</div></div>
+            <div class="vital-box"><div class="vital-label">Efficiency</div><div class="vital-value">${b.measuredEfficiency != null ? Number(b.measuredEfficiency).toFixed(1) + "%" : (rec.efficiency != null ? rec.efficiency + "%" : "—")}</div><div class="vital-sub">Pre/Post: ${fmtSg(b.measuredPreBoilGravity)} / ${fmtSg(b.measuredPostBoilGravity)}</div></div>
+            <div class="vital-box"><div class="vital-label">Est. IBU</div><div class="vital-value">${b.estimatedIbu != null ? Number(b.estimatedIbu).toFixed(1) : (rec.ibu != null ? Number(rec.ibu).toFixed(1) : "—")}</div><div class="vital-sub">${esc(b.carbonationType || "")} ${b.carbonationForce != null ? b.carbonationForce + " psi" : ""}</div></div>
+          </div>
+
+          ${b.batchNotes ? `
+            <div class="section">
+              <div class="section-title">Brew &amp; Tasting Notes</div>
+              <div class="notes-box">${esc(b.batchNotes)}</div>
+            </div>
+          ` : ""}
+
+          ${renderFermentablesTable(bFerms, "Fermentables (Batch)")}
+          ${renderHopsTable(bHops, "Hops (Batch)")}
+          ${renderYeastsTable(bYeasts, "Yeast (Batch)")}
+          ${renderMiscsTable(bMiscs, "Miscellaneous & Water Agents (Batch)")}
+          ${renderFermentationTable(rec.fermentation ? rec.fermentation.name : "", fermSteps)}
+
+          <div class="section">
+            <div class="section-title">Measurements</div>
+            <div class="measurements-grid">
+              <div class="meas-row"><span class="meas-label">Mash pH:</span><span class="meas-val">${esc(mashPhVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Boil Volume:</span><span class="meas-val">${esc(boilVolVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Pre-Boil Gravity:</span><span class="meas-val">${esc(preBoilSgVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Post-Boil Kettle Volume:</span><span class="meas-val">${esc(postBoilVolVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Original Gravity:</span><span class="meas-val">${esc(ogVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Fermenter Top-Up:</span><span class="meas-val">${esc(fermTopUpVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Fermenter Volume:</span><span class="meas-val">${esc(fermVolVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Final Gravity:</span><span class="meas-val">${esc(fgVal)}</span></div>
+              <div class="meas-row"><span class="meas-label">Bottling Volume:</span><span class="meas-val">${esc(bottlingVolVal)}</span></div>
+            </div>
+          </div>
+
+          ${statusLogs.length ? `
+            <div class="section">
+              <div class="section-title">Status History</div>
+              <table>
+                <thead><tr><th>Date</th><th>Status</th><th>Note</th></tr></thead>
+                <tbody>
+                  ${statusLogs.map(s => `<tr><td>${esc(s.date)}</td><td>${esc(s.status)}</td><td>${esc(s.note)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+
+          ${buildRecipeSheetHtml(rec, true)}
+        </article>
+      `;
+    }
+
+    function renderFermentablesTable(list, title) {
+      if (!list.length) return "";
+      return `
+        <div class="section">
+          <div class="section-title">${esc(title)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fermentable</th>
+                <th>Supplier / Type</th>
+                <th class="num">Amount</th>
+                <th class="num">%</th>
+                <th class="num">Colour</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(f => `
+                <tr>
+                  <td><strong>${esc(f.name || "")}</strong>${f.lotNumber ? ` <span style="color:#6b7280;">(Lot ${esc(f.lotNumber)})</span>` : ""}</td>
+                  <td>${esc([f.supplier, f.grainCategory || f.type].filter(Boolean).join(" — "))}</td>
+                  <td class="num">${fmtMass(f.amount, "kg")}</td>
+                  <td class="num">${f.percentage != null ? Number(f.percentage).toFixed(1) + "%" : "—"}</td>
+                  <td class="num">${fmtColour(f.color)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+function renderFermentablesTable(list, title) {
+      if (!list.length) return "";
+      const totalKg = list.reduce((sum, f) => {
+        const amt = Number(f.amount);
+        return sum + (!Number.isNaN(amt) && amt > 0 ? amt : 0);
+      }, 0);
+
+      return `
+        <div class="section">
+          <div class="section-title">${esc(title)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fermentable</th>
+                <th>Supplier / Type</th>
+                <th class="num">Amount</th>
+                <th class="num">%</th>
+                <th class="num">Colour</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(f => {
+                const amt = Number(f.amount);
+                let pctDisplay = "—";
+                if (totalKg > 0 && !Number.isNaN(amt) && amt >= 0) {
+                  pctDisplay = `${((amt / totalKg) * 100).toFixed(1)}%`;
+                } else if (f.percentage != null) {
+                  pctDisplay = `${Number(f.percentage).toFixed(1)}%`;
+                }
+                return `
+                  <tr>
+                    <td><strong>${esc(f.name || "")}</strong>${f.lotNumber ? ` <span style="color:#6b7280;">(Lot ${esc(f.lotNumber)})</span>` : ""}</td>
+                    <td>${esc([f.supplier, f.grainCategory || f.type].filter(Boolean).join(" — "))}</td>
+                    <td class="num">${fmtMass(f.amount, "kg")}</td>
+                    <td class="num">${pctDisplay}</td>
+                    <td class="num">${fmtColour(f.color)}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function renderHopsTable(list, title) {
+      if (!list.length) return "";
+      return `
+        <div class="section">
+          <div class="section-title">${esc(title)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Hop</th>
+                <th>Use</th>
+                <th class="num">Time / Temp</th>
+                <th class="num">Alpha</th>
+                <th class="num">Amount</th>
+                <th class="num">IBU</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(h => {
+                const timeStr = h.time != null ? `${h.time} min` : "—";
+                const tempStr = h.temp != null ? ` @ ${fmtTemp(h.temp)}` : "";
+                return `
+                  <tr>
+                    <td><strong>${esc(h.name || "")}</strong>${h.year ? ` (${esc(h.year)})` : ""}</td>
+                    <td>${esc(h.use || h.usage || "")}</td>
+                    <td class="num">${esc(timeStr + tempStr)}</td>
+                    <td class="num">${h.alpha != null ? Number(h.alpha).toFixed(1) + "%" : "—"}</td>
+                    <td class="num">${fmtMass(h.amount, "g")}</td>
+                    <td class="num">${h.ibu != null && Number(h.ibu) > 0 ? Number(h.ibu).toFixed(1) : "—"}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderYeastsTable(list, title) {
+      if (!list.length) return "";
+      return `
+        <div class="section">
+          <div class="section-title">${esc(title)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Yeast</th>
+                <th>Lab / Form</th>
+                <th class="num">Amount</th>
+                <th class="num">Attenuation</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(y => `
+                <tr>
+                  <td><strong>${esc(y.name || "")}</strong>${y.productId ? ` (${esc(y.productId)})` : ""}</td>
+                  <td>${esc([y.laboratory, y.form].filter(Boolean).join(" — "))}</td>
+                  <td class="num">${y.amount != null ? `${esc(y.amount)} ${esc(y.unit || "")}` : "—"}</td>
+                  <td class="num">${esc(formatAttenuationClient(y.attenuation))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMiscsTable(list, title, extraClass = "") {
+      if (!list.length) return "";
+      return `
+        <div class="section ${extraClass}">
+          <div class="section-title">${esc(title)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Addition</th>
+                <th>Type / Use</th>
+                <th class="num">Time</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(m => `
+                <tr>
+                  <td><strong>${esc(m.name || "")}</strong>${m.concentration ? ` (${esc(m.concentration)}%)` : ""}</td>
+                  <td>${esc([m.type, m.use].filter(Boolean).join(" — "))}</td>
+                  <td class="num">${m.time != null ? `${esc(m.time)} ${m.timeIsDays ? "d" : "min"}` : "—"}</td>
+                  <td class="num">${m.amount != null ? `${esc(m.amount)} ${esc(m.unit || "")}` : "—"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMashTable(profileName, steps) {
+      if (!steps.length) return "";
+      return `
+        <div class="section">
+          <div class="section-title">Mash Profile${profileName ? `: ${esc(profileName)}` : ""}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Type</th>
+                <th class="num">Temp</th>
+                <th class="num">Time</th>
+                <th class="num">Ramp</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${steps.map(s => `
+                <tr>
+                  <td><strong>${esc(s.name || "")}</strong></td>
+                  <td>${esc(s.type || "")}</td>
+                  <td class="num">${fmtTemp(s.stepTemp ?? s.displayStepTemp)}</td>
+                  <td class="num">${s.stepTime != null ? `${esc(s.stepTime)} min` : "—"}</td>
+                  <td class="num">${s.rampTime != null ? `${esc(s.rampTime)} min` : "—"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderFermentationTable(profileName, steps) {
+      if (!steps.length) return "";
+      return `
+        <div class="section">
+          <div class="section-title">Fermentation Profile${profileName ? `: ${esc(profileName)}` : ""}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Type</th>
+                <th class="num">Temp</th>
+                <th class="num">Duration</th>
+                <th class="num">Pressure</th>
+                <th>Logged Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${steps.map(s => `
+                <tr>
+                  <td><strong>${esc(s.name || "")}</strong></td>
+                  <td>${esc(s.type || "")}</td>
+                  <td class="num">${fmtTemp(s.stepTemp ?? s.displayStepTemp)}</td>
+                  <td class="num">${s.stepTime != null ? `${esc(s.stepTime)} d` : "—"}</td>
+                  <td class="num">${(s.pressure ?? s.displayPressure) != null ? `${esc(s.pressure ?? s.displayPressure)} psi` : "—"}</td>
+                  <td>${esc(s._actual_date || "—")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function formatAttenuationClient(val) {
+      if (val == null || val === "") return "—";
+      const n = Number(val);
+      if (Number.isNaN(n)) return "—";
+      return `${(n > 0 && n <= 1 ? n * 100 : n).toFixed(1)}%`;
+    }
+
+    function fmtNum(val) {
+      if (val == null || val === "") return "—";
+      const n = Number(val);
+      return Number.isNaN(n) ? "—" : n.toFixed(1);
+    }
+
+    function printSheet() {
+      if (!currentDetail) return;
+      window.print();
+    }
+
+    function saveAsPdf() {
+      if (!currentDetail) return;
+      window.print();
+    }
+
+    // Initial load
+    loadItems();
+  </script>
+</body>
+</html>

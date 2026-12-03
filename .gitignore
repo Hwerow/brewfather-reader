@@ -1,0 +1,11 @@
+# Local database & personal Brewfather exports
+brewfather.db
+brewfather.db-wal
+brewfather.db-shm
+*.json
+
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/

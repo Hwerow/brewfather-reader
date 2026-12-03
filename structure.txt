@@ -1,0 +1,6 @@
+C:\BrewfatherReader\
+├── requirements.txt
+├── start_app.bat
+├── app.py
+└── templates\
+    └── index.html
