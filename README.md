@@ -11,10 +11,11 @@ Place the project files in a folder such as C:\BrewfatherReader\
 Single-click start_app.bat
 
 On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
-It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon.
+It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon. Like this -
+
 <img width="2175" height="512" alt="Blank Screen" src="https://github.com/user-attachments/assets/e31cc6ac-118b-4a4b-b208-b83c29de93e3" />
 
-To stop the app, close the browser window and press Ctrl + C (or close) the Brewfather Server console window.
+To stop the app, close the browser window and press Ctrl + C (or close) the Brewfather Server console window. 
 
 ## Importing & Re-indexing
 In Brewfather>Settings>Data>Export Backup,   Click Export (Note that this is only available once per day)
