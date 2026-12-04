@@ -24,10 +24,7 @@ Paste the path into the top bar and click Import / Re-index.
 
 Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. 
 
-Notes 
-1 - Re-importing a newer backup updates existing entries and adds new ones
-
-2 - You can also upload individual Brewfather® Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
+Note Re-importing a newer backup updates existing entries and adds new ones. You can also upload individually downloaded Brewfather® Recipe or Batch JSON files although this is not its primary purpose. 
 
 ## Brew Sheet Features
 Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
