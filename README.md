@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/35841059/README.md)
-# Brewfather Backup Recipe and Batch Reader & Printer
+# Brewfather® Backup Recipe and Batch Reader & Printer
 
 A local Windows 11 web viewer and printable brew sheet tool for streaming, searching, viewing, and printing recipes and batches from a Brewfather backup.json file.
 
