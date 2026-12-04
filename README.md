@@ -36,7 +36,8 @@ Example Recipe
 Example Batch
 <img width="2162" height="933" alt="Example_Batch" src="https://github.com/user-attachments/assets/d64f5860-f6d7-4eeb-959e-1f47b5a1c64b" />
 
-Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
+Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, 
+Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
 
 Dedicated Print and Save as PDF buttons using @media print styling.
 
