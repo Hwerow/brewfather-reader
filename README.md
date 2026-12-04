@@ -27,7 +27,7 @@ Large backup files are streamed incrementally with ijson and stored in brewfathe
 Notes 
 1 - Re-importing a newer backup updates existing entries and adds new ones
 
-2 - You can also upload individual Brewfather Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
+2 - You can also upload individual Brewfather® Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
 
 ## Brew Sheet Features
 Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
@@ -58,6 +58,8 @@ C:\BrewfatherReader\
     └── index.html
 	
 ## Attribution & Disclaimer
-This is an unofficial local reader and printable brew sheet tool for viewing Brewfather backup.json exports. It is not affiliated with, endorsed by, or maintained by Brewfather.
 
-Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini and customised/tested on Windows 11 and Chrome.	
+This is an unofficial local reader and printable brew sheet tool for viewing Brewfather® backup.json exports.
+It is not affiliated with, endorsed by, or maintained by Brewfather®.
+
+Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini (the python bits). Prompting, debugging and testing by me on Windows 11 and Chrome.	
