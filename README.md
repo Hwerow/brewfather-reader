@@ -22,6 +22,7 @@ In File Explorer, hold Shift, right-click your backup.json file, and click Copy 
 Paste the path into the top bar and click Import / Re-index.
 
 Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Notes 
+
 1 - Re-importing a newer backup updates existing entries and adds new ones
 2 - You can also upload individual Brewfather Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
 
@@ -29,10 +30,12 @@ Large backup files are streamed incrementally with ijson and stored in brewfathe
 Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
 [I have found that it is useful to change the default name Batch in Batch Planning to something more meaningful!]
 Switch between Metric (L, kg/g, °C, EBC via SRM × 1.97) and Imperial (gal, lb/oz, °F, SRM).
-<img width="2173" height="909" alt="Example_Recipe" src="https://github.com/user-attachments/assets/28537de2-f68c-434d-8d3a-71f8fd432aef" />
+
 Example Recipe
-<img width="2162" height="933" alt="Example_Batch" src="https://github.com/user-attachments/assets/d64f5860-f6d7-4eeb-959e-1f47b5a1c64b" />
+<img width="2173" height="909" alt="Example_Recipe" src="https://github.com/user-attachments/assets/28537de2-f68c-434d-8d3a-71f8fd432aef" />
 Example Batch
+<img width="2162" height="933" alt="Example_Batch" src="https://github.com/user-attachments/assets/d64f5860-f6d7-4eeb-959e-1f47b5a1c64b" />
+
 Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
 
 Dedicated Print and Save as PDF buttons using @media print styling.
