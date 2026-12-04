@@ -22,9 +22,10 @@ In Brewfather>Settings>Data>Export Backup,   Click Export (Note that this is onl
 In File Explorer, hold Shift, right-click your backup.json file, and click Copy as path.
 Paste the path into the top bar and click Import / Re-index.
 
-Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Notes 
-
+Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. 
+Notes 
 1 - Re-importing a newer backup updates existing entries and adds new ones
+
 2 - You can also upload individual Brewfather Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
 
 ## Brew Sheet Features
