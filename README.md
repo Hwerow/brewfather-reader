@@ -4,7 +4,38 @@
 A local Windows 11 web viewer and printable brew sheet tool for streaming, searching, viewing, and printing recipes and batches from a Brewfather backup.json file.
 
 I backup my Brewfather data every month - just in case. But it struck me that it would be handy to be able to interrogate the backup.json offline if there was some disruption to Brewfather operations.  
+
+## Installation & Running on Windows 11 and Chrome
+Install Python 3.10 or newer and ensure Add Python to PATH is checked.
+Place the project files in a folder such as C:\BrewfatherReader\
+Single-click start_app.bat
+
+On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
+It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon.
 <img width="2175" height="512" alt="Blank Screen" src="https://github.com/user-attachments/assets/e31cc6ac-118b-4a4b-b208-b83c29de93e3" />
+
+To stop the app, close the browser window and press Ctrl + C (or close) the Brewfather Server console window.
+
+## Importing & Re-indexing
+In Brewfather>Settings>Data>Export Backup,   Click Export (Note that this is only available once per day)
+In File Explorer, hold Shift, right-click your backup.json file, and click Copy as path.
+Paste the path into the top bar and click Import / Re-index.
+
+Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Notes 
+1 - Re-importing a newer backup updates existing entries and adds new ones
+2 - You can also upload individual Brewfather Recipe or Batch JSON files although this is not a primary purpose. See Note 1.
+
+## Brew Sheet Features
+Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
+[I have found that it is useful to change the default name Batch in Batch Planning to something more meaningful!]
+Switch between Metric (L, kg/g, °C, EBC via SRM × 1.97) and Imperial (gal, lb/oz, °F, SRM).
+<img width="2173" height="909" alt="Example_Recipe" src="https://github.com/user-attachments/assets/28537de2-f68c-434d-8d3a-71f8fd432aef" />
+Example Recipe
+<img width="2162" height="933" alt="Example_Batch" src="https://github.com/user-attachments/assets/d64f5860-f6d7-4eeb-959e-1f47b5a1c64b" />
+Example Batch
+Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
+
+Dedicated Print and Save as PDF buttons using @media print styling.
 
 ## Folder Structure
 
@@ -20,32 +51,6 @@ C:\BrewfatherReader\
 └── templates\
     └── index.html
 	
-	
-## Installation & Running on Windows 11 and Chrome
-Install Python 3.10 or newer and ensure Add Python to PATH is checked.
-Place the project files in a folder such as C:\BrewfatherReader\
-Single-click start_app.bat
-
-On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
-It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon.
-To stop the app, close the browser window and press Ctrl + C (or close) the Brewfather Server console window.
-
-## Importing & Re-indexing
-In Brewfather>Settings>Data>Export Backup,   Click Export (Note that this is only available once per day)
-In File Explorer, hold Shift, right-click your backup.json file, and click Copy as path.
-Paste the path into the top bar and click Import / Re-index.
-
-Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Note - Re-importing a newer backup updates existing entries and adds new ones.
-
-## Brew Sheet Features
-Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
-[I have found that it is useful to change the default name Batch in Batch Planning to something more meaningful!]
-Switch between Metric (L, kg/g, °C, EBC via SRM × 1.97) and Imperial (gal, lb/oz, °F, SRM).
-
-Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
-
-Dedicated Print and Save as PDF buttons using @media print styling.
-
 ## Attribution & Disclaimer
 This is an unofficial local reader and printable brew sheet tool for viewing Brewfather backup.json exports. It is not affiliated with, endorsed by, or maintained by Brewfather.
 
