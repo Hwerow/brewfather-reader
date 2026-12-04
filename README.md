@@ -1,7 +1,9 @@
 [README.md](https://github.com/user-attachments/files/35841059/README.md)
-# Brewfather Backup Reader & Printer
+# Brewfather Backup Recipe and Batch Reader & Printer
 
-A local Windows 11 web viewer and printable brew sheet tool for streaming, searching, viewing, and printing recipes and batches from a Brewfather `Backup.json` file (as well as individual exported recipe/batch JSON files).
+A local Windows 11 web viewer and printable brew sheet tool for streaming, searching, viewing, and printing recipes and batches from a Brewfather backup.json file.
+
+I backup my Brewfather data every month - just in case. But it struck me that it would be handy to be able to interrogate the backup.json offline if there was some disruption to Brewfather operations.  
 
 ## Folder Structure
 
@@ -18,36 +20,32 @@ C:\BrewfatherReader\
     └── index.html
 	
 	
-Installation & Running on Windows 11
+## Installation & Running on Windows 11 and Chrome
 Install Python 3.10 or newer and ensure Add Python to PATH is checked.
-
-Place the project files in a folder such as C:\BrewfatherReader\.
-
-Double-click start_app.bat.
+Place the project files in a folder such as C:\BrewfatherReader\
+Single-click start_app.bat
 
 On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
-
-It starts the local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon.
-
+It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon.
 To stop the app, close the browser window and press Ctrl + C (or close) the Brewfather Server console window.
 
-Importing & Re-indexing
-In File Explorer, hold Shift, right-click your Backup.json file (or an individual exported recipe/batch .json), and click Copy as path.
-
+## Importing & Re-indexing
+In Brewfather>Settings>Data>Export Backup,   Click Export (Note that this is only available once per day)
+In File Explorer, hold Shift, right-click your backup.json file, and click Copy as path.
 Paste the path into the top bar and click Import / Re-index.
 
-Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Re-importing a newer backup updates existing entries and adds new ones.
+Large backup files are streamed incrementally with ijson and stored in brewfather.db for fast searching. Note - Re-importing a newer backup updates existing entries and adds new ones.
 
-Brew Sheet Features
-Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering.
-
+## Brew Sheet Features
+Search recipes and batches by name, batch number, style, ingredients, or notes, with batch status filtering e.g. Fermenting, Conditioning etc.
+[I have found that it is useful to change the default name Batch in Batch Planning to something more meaningful!]
 Switch between Metric (L, kg/g, °C, EBC via SRM × 1.97) and Imperial (gal, lb/oz, °F, SRM).
 
-Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, and print page breaks before Miscellaneous & Water Agents and Batch Recipe.
+Displays masses under 1 kg in grams in Metric mode, DD-MM-YYYY dates, centered top vitals boxes, SO₄/Cl water ratio, Measurements before Status History, Miscellaneous & Water Agents and Batch Recipe.
 
 Dedicated Print and Save as PDF buttons using @media print styling.
 
-Attribution & Disclaimer
-This is an unofficial local reader and printable brew sheet tool for viewing Brewfather Backup.json exports. It is not affiliated with, endorsed by, or maintained by Brewfather.
+## Attribution & Disclaimer
+This is an unofficial local reader and printable brew sheet tool for viewing Brewfather backup.json exports. It is not affiliated with, endorsed by, or maintained by Brewfather.
 
-Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini and customized/tested on Windows 11.	
+Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini and customised/tested on Windows 11 and Chrome.	
