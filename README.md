@@ -41,6 +41,12 @@ Measurements before Status History, Miscellaneous & Water Agents and Batch Recip
 
 Dedicated Print and Save as PDF buttons using @media print styling.
 
+## Attribution and Disclaimer
+
+This is an unofficial local reader and printable brew sheet tool for viewing Brewfather® backup.json exports.
+It is not affiliated with, endorsed by, or maintained by Brewfather®.
+
+Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini (the python bits). Prompting, debugging and testing by me on Windows 11 and Chrome.	
 ## Folder Structure
 
 ```text
@@ -55,9 +61,3 @@ C:\BrewfatherReader\
 └── templates\
     └── index.html
 	
-## Attribution and Disclaimer
-
-This is an unofficial local reader and printable brew sheet tool for viewing Brewfather® backup.json exports.
-It is not affiliated with, endorsed by, or maintained by Brewfather®.
-
-Built with Python, FastAPI, Uvicorn, ijson, Jinja2, and SQLite. Developed with assistance from Gemini (the python bits). Prompting, debugging and testing by me on Windows 11 and Chrome.	
