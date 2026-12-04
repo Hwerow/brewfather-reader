@@ -54,7 +54,7 @@ C:\BrewfatherReader\
 └── templates\
     └── index.html
 	
-## Attribution & Disclaimer
+## Attribution and Disclaimer
 
 This is an unofficial local reader and printable brew sheet tool for viewing Brewfather® backup.json exports.
 It is not affiliated with, endorsed by, or maintained by Brewfather®.
