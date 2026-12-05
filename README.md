@@ -10,7 +10,7 @@ Install Python 3.10 or newer and ensure Add Python to PATH is checked.
 
 ## Downloading
 
--The easiest way to download **No Git required:** Click the green **Code** button on this repository page and select **Download ZIP**. Extract the ZIP archive, open the extracted folder, and single-click `start_app.bat`.
+The easiest way to download with **No Git required:** Click the green **Code** button on this repository page and select **Download ZIP**. Extract the ZIP archive, open the extracted folder, and single-click `start_app.bat`.
  
 On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
 It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon. Like this -
