@@ -7,10 +7,11 @@ I backup my whole Brewfather data every month - just in case. But it struck me t
 
 ## Installation & Running on Windows 11 and Chrome
 Install Python 3.10 or newer and ensure Add Python to PATH is checked.
-The easiest way to download is to click the green Code button and select Download ZIP. Extract the files - which should look like structure.txt
 
-In brewfather-reader-main > Single-click start_app.bat
+## Downloading
 
+-The easiest way to download **No Git required:** Click the green **Code** button on this repository page and select **Download ZIP**. Extract the ZIP archive, open the extracted folder, and single-click `start_app.bat`.
+ 
 On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
 It starts a local server on http://127.0.0.1:8000 and launches the app in a standalone browser window with a copper mug icon. Like this -
 
