@@ -3,7 +3,7 @@
 
 A local Windows 11 web viewer and printable brew sheet tool for streaming, searching, viewing, and printing recipes and batches from a Brewfather backup.json file.
 
-I backup my Brewfather data every month - just in case. But it struck me that it would be handy to be able to interrogate the backup.json offline if there was some disruption to Brewfather operations.  
+I backup my whole Brewfather data every month - just in case. But it struck me that it would be handy to be able to interrogate the backup.json offline if there was some disruption to Brewfather operations.  
 
 ## Installation & Running on Windows 11 and Chrome
 Install Python 3.10 or newer and ensure Add Python to PATH is checked.
