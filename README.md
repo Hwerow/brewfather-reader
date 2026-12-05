@@ -7,7 +7,7 @@ I backup my Brewfather data every month - just in case. But it struck me that it
 
 ## Installation & Running on Windows 11 and Chrome
 Install Python 3.10 or newer and ensure Add Python to PATH is checked.
-Place the project files in a folder such as C:\BrewfatherReader\  See structure.txt
+Download the project files in a folder such as C:\BrewfatherReader\  See structure.txt
 Single-click start_app.bat
 
 On the first run, it creates .venv and installs fastapi, uvicorn, ijson, and jinja2.
