@@ -1,6 +1,11 @@
 C:\BrewfatherReader\
+├── app.py
 ├── requirements.txt
 ├── start_app.bat
-├── app.py
+├── brewfather.db          # Created automatically on first import
+├── .venv\                 # Created automatically on first run
+├── static\
+│   └── copper-mug.svg
 └── templates\
     └── index.html
+	
